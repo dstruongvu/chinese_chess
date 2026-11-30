@@ -221,3 +221,20 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# other folders
+temp/
+.buildozer/
+
+# Node.js & Frontend build outputs
+node_modules/
+node_bin/
+network/web/dist/
+
+# Packaged release archives
+Xiangqi-*.zip
+
+# macOS metadata
+.DS_Store
+
+project_dump_*.txt
