@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xiangqi P2P Network Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 650px;
+            margin: 30px auto;
+            padding: 20px;
+            background: #f4f4f4;
+        }
+
+        h1 { font-size: 24px; }
+
+        .panel {
+            background: white;
+            padding: 18px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+        }
+
+        input {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px;
+            margin: 7px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            padding: 10px 14px;
+            margin: 5px 3px 5px 0;
+            border: 0;
+            border-radius: 5px;
+            cursor: pointer;
+            background: #2563eb;
+            color: white;
+        }
+
+        button:disabled {
+            background: #999;
+            cursor: not-allowed;
+        }
+
+        #status {
+            font-weight: bold;
+            color: #2563eb;
+        }
+
+        #log {
+            background: #111827;
+            color: #d1fae5;
+            padding: 12px;
+            height: 220px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            border-radius: 6px;
+            font-size: 13px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Xiangqi P2P Network Test</h1>
+
+    <div class="panel">
+        <h3>Room</h3>
+
+        <label>Room ID</label>
+        <input id="roomId" placeholder="Enter room ID">
+
+        <button id="createRoom">Generate Room ID</button>
+        <button id="copyRoom">Copy Room ID</button>
+
+        <label>Password</label>
+        <input id="password" type="password"
+               placeholder="Enter shared room password">
+
+        <br>
+
+        <button id="join">Join Room</button>
+        <button id="leave" disabled>Leave Room</button>
+    </div>
+
+    <div class="panel">
+        <h3>Connection</h3>
+        <div id="status">Not connected</div>
+        <p id="identity">User ID: -</p>
+        <p id="peerCount">Connected players: 0</p>
+    </div>
+
+    <div class="panel">
+        <h3>Send Test Message</h3>
+
+        <input id="message"
+               placeholder="Type a message">
+
+        <button id="send" disabled>Send Message</button>
+    </div>
+
+    <div class="panel">
+        <h3>Event Log</h3>
+        <div id="log"></div>
+        <button id="clearLog">Clear Log</button>
+    </div>
+
+    <script type="module" src="/src/android/bridge.js"></script>
+
+</body>
+</html>

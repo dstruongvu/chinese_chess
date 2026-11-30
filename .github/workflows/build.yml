@@ -1,0 +1,127 @@
+name: Build Desktop Bundles (Windows & macOS)
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+env:
+  WORKING_DIR: . # Change to ./chinese_chess if main.py is inside a subfolder
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: ${{ env.WORKING_DIR }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11 (with pip cache)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: "${{ env.WORKING_DIR }}/requirements.txt"
+
+      - name: Set up Node.js 22 (with npm cache)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: "${{ env.WORKING_DIR }}/network/node/package-lock.json"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install kivy websockets pyinstaller
+
+      - name: Install Node dependencies & copy Node binary
+        shell: pwsh
+        run: |
+          cd network/node
+          npm ci
+          cd ../..
+          New-Item -ItemType Directory -Force -Path node_bin
+          Copy-Item (Get-Command node).Source -Destination node_bin/node.exe
+
+      - name: Build Windows executable with PyInstaller
+        shell: pwsh
+        run: |
+          pyinstaller --noconfirm --windowed --onedir --name "Xiangqi" `
+            --add-data "assets;assets" `
+            --add-data "network/node;network/node" `
+            --add-data "network/web/src/shared/protocol.js;network/web/src/shared" `
+            --add-binary "node_bin/node.exe;node_bin" `
+            main.py
+
+      - name: Package Windows ZIP
+        shell: pwsh
+        run: |
+          Compress-Archive -Path dist/Xiangqi -DestinationPath Xiangqi-Windows.zip
+
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Xiangqi-Windows
+          path: ${{ env.WORKING_DIR }}/Xiangqi-Windows.zip
+
+  build-macos:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: ${{ env.WORKING_DIR }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11 (with pip cache)
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+          cache-dependency-path: "${{ env.WORKING_DIR }}/requirements.txt"
+
+      - name: Set up Node.js 22 (with npm cache)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: "${{ env.WORKING_DIR }}/network/node/package-lock.json"
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install kivy websockets pyinstaller
+
+      - name: Install Node dependencies & copy Node binary
+        run: |
+          cd network/node
+          npm ci
+          cd ../..
+          mkdir -p node_bin
+          cp "$(which node)" node_bin/node
+
+      - name: Build macOS .app bundle with PyInstaller
+        run: |
+          pyinstaller --noconfirm --windowed --name "Xiangqi" \
+            --add-data "assets:assets" \
+            --add-data "network/node:network/node" \
+            --add-data "network/web/src/shared/protocol.js:network/web/src/shared" \
+            --add-binary "node_bin/node:node_bin" \
+            main.py
+
+      - name: Package macOS ZIP
+        run: |
+          cd dist
+          zip -r ../Xiangqi-macOS.zip Xiangqi.app
+
+      - name: Upload macOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Xiangqi-macOS
+          path: ${{ env.WORKING_DIR }}/Xiangqi-macOS.zip
