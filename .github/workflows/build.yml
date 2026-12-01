@@ -50,6 +50,8 @@ jobs:
 
       - name: Build Windows executable with PyInstaller
         shell: pwsh
+        env:
+          KIVY_GL_BACKEND: angle_sdl2
         run: |
           pyinstaller --noconfirm --windowed --onedir --name "Xiangqi" `
             --add-data "assets;assets" `
@@ -57,6 +59,7 @@ jobs:
             --add-data "network/web/src/shared/protocol.js;network/web/src/shared" `
             --add-binary "node_bin/node.exe;node_bin" `
             main.py
+
 
       - name: Package Windows ZIP
         shell: pwsh
