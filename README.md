@@ -7,7 +7,16 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install kivy websockets pyinstaller
 
-Download the standalone Node.js v22+ binary from Node.js Downloads:
+# Build local android
+buildozer debug apk
+apt devices
+apt install -r bin/...apk
+
+
+# local run Mac
+python main.py
+
+# Download the standalone Node.js v22+ binary from Node.js Downloads:
 
 pyinstaller --noconfirm --windowed --name "Xiangqi" \
   --add-data "assets:assets" \
@@ -28,3 +37,9 @@ pyinstaller --noconfirm --windowed --onedir --name "Xiangqi" `
 
 
 dist\Xiangqi\Xiangqi.exe
+
+git tag v0.1.0a
+git push origin v0.1.0a
+
+
+
